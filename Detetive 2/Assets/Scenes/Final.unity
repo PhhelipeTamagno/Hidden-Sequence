@@ -12629,7 +12629,7 @@ MonoBehaviour:
   nomeProximaCena: CutsceneAssassinato
   popupExplicativo: {fileID: 1586153278}
   textoExplicacao: {fileID: 243509347}
-  tempoPopup: 4
+  tempoPopup: 8
 --- !u!114 &1980958277 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6548066863918119022, guid: 60be908c6d035074f8e0835432b98735, type: 3}
