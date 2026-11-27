@@ -5983,7 +5983,6 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12687,8 +12686,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteracaoMira
   cameraPlayer: {fileID: 1561291491}
   distanciaMaxima: 4
+  raioMira: 0.1
+  raizPlayer: {fileID: 0}
+  camadas:
+    serializedVersion: 2
+    m_Bits: 4294967291
   larguraNormal: 0
   larguraAoMirar: 9
+  debug: 0
 --- !u!114 &284982046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12704,9 +12709,6 @@ MonoBehaviour:
   outlineMode: 0
   outlineColor: {r: 1, g: 0.9118239, b: 0, a: 1}
   outlineWidth: 7
-  ativarAoMirar: 1
-  cameraPlayer: {fileID: 1561291491}
-  distanciaMaxima: 4
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
@@ -18582,14 +18584,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 11
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize2D: {x: 10, y: 10}
+  m_CookieSize: 10
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
@@ -48607,7 +48609,6 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -75248,7 +75249,6 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -76382,7 +76382,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1698827703
 MeshFilter:
@@ -77306,7 +77305,6 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -79510,8 +79508,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteracaoMira
   cameraPlayer: {fileID: 1561291491}
   distanciaMaxima: 5
+  raioMira: 0.1
+  raizPlayer: {fileID: 0}
+  camadas:
+    serializedVersion: 2
+    m_Bits: 4294967291
   larguraNormal: 0
   larguraAoMirar: 8
+  debug: 0
 --- !u!114 &1772058975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -79527,9 +79531,6 @@ MonoBehaviour:
   outlineMode: 0
   outlineColor: {r: 1, g: 0.9398438, b: 0, a: 1}
   outlineWidth: 7
-  ativarAoMirar: 1
-  cameraPlayer: {fileID: 1561291491}
-  distanciaMaxima: 5
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
@@ -79570,8 +79571,8 @@ MonoBehaviour:
       duracao: 3
       animacao: 
   repetirUltimaEtapa: 1
-  distanciaMaxima: 4
   imagemMouseEsquerdo: {fileID: -518640780, guid: 2ce9eecea85740242a80c9fb57436d33, type: 3}
+  deslocamentoIcone: {x: 0, y: -70}
   animatorNPC: {fileID: 1772058971}
   animacaoParado: MexendoPC
   animacaoFalando: Falando
@@ -95483,7 +95484,7 @@ GameObject:
   - component: {fileID: 1043370837384252708}
   m_Layer: 8
   m_Name: 'carro '
-  m_TagString: Untagged
+  m_TagString: Interagivel
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -95803,9 +95804,6 @@ MonoBehaviour:
   outlineMode: 0
   outlineColor: {r: 1, g: 0.87289613, b: 0, a: 1}
   outlineWidth: 7
-  ativarAoMirar: 1
-  cameraPlayer: {fileID: 1561291491}
-  distanciaMaxima: 5
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
@@ -95823,8 +95821,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteracaoMira
   cameraPlayer: {fileID: 1561291491}
   distanciaMaxima: 5
+  raioMira: 0.1
+  raizPlayer: {fileID: 0}
+  camadas:
+    serializedVersion: 2
+    m_Bits: 2043
   larguraNormal: 0
   larguraAoMirar: 10
+  debug: 0
 --- !u!114 &1043370837384252707
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95949,7 +95953,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!4 &1482178014422393895
 Transform:
@@ -96198,7 +96201,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &3988800076373919900
 MeshFilter:
@@ -96255,7 +96257,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!64 &6407443178673911065
 MeshCollider:
@@ -96481,7 +96482,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!64 &8585916380113515294
 MeshCollider:
