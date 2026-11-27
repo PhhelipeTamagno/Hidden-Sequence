@@ -66,9 +66,16 @@ public class TeleportDoor : MonoBehaviour
 
     private void Update()
     {
-        if (!jogadorPerto || teleportando)
+        if (!jogadorPerto || teleportando || jogador == null)
             return;
 
+        // Verifica se o jogador está usando o computador
+        PlayerMovement movimento = jogador.GetComponent<PlayerMovement>();
+
+        if (movimento != null && movimento.usandoComputador)
+            return;
+
+        // A tecla E funciona independentemente do estado do cursor
         if (Input.GetKeyDown(KeyCode.E))
         {
             Teletransportar();
@@ -108,7 +115,7 @@ public class TeleportDoor : MonoBehaviour
 
         jogadorPerto = false;
 
-        // Impede que o teletransporte seja ativado novamente imediatamente
+        // Evita ativação imediata novamente
         yield return new WaitForSeconds(0.5f);
 
         teleportando = false;
