@@ -1,41 +1,116 @@
-
 using UnityEngine;
-using UnityEngine.InputSystem;
+using System.Collections;
 
 public class TeleportDoor : MonoBehaviour
 {
+    [Header("Destino do teletransporte")]
     public Transform destino;
 
-    private bool jogadorPerto = false;
     private GameObject jogador;
+    private bool jogadorPerto = false;
+    private bool teleportando = false;
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            jogadorPerto = true;
-            jogador = other.gameObject;
-        }
+        VerificarJogador(other);
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        VerificarJogador(other);
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
+        GameObject playerEncontrado = EncontrarJogador(other);
+
+        if (playerEncontrado != null && playerEncontrado == jogador)
         {
             jogadorPerto = false;
             jogador = null;
         }
     }
 
+    private void VerificarJogador(Collider other)
+    {
+        GameObject playerEncontrado = EncontrarJogador(other);
+
+        if (playerEncontrado != null)
+        {
+            jogador = playerEncontrado;
+            jogadorPerto = true;
+        }
+    }
+
+    private GameObject EncontrarJogador(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            return other.gameObject;
+        }
+
+        Transform pai = other.transform.parent;
+
+        while (pai != null)
+        {
+            if (pai.CompareTag("Player"))
+            {
+                return pai.gameObject;
+            }
+
+            pai = pai.parent;
+        }
+
+        return null;
+    }
+
     private void Update()
     {
-        if (jogadorPerto && Keyboard.current != null &&
-            Keyboard.current.eKey.wasPressedThisFrame)
+        if (!jogadorPerto || teleportando)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.E))
         {
-            if (destino != null && jogador != null)
-            {
-                jogador.transform.position = destino.position;
-            }
+            Teletransportar();
         }
+    }
+
+    private void Teletransportar()
+    {
+        if (destino == null || jogador == null)
+        {
+            Debug.LogWarning("Destino ou jogador não configurado!");
+            return;
+        }
+
+        StartCoroutine(TeletransporteCoroutine());
+    }
+
+    private IEnumerator TeletransporteCoroutine()
+    {
+        teleportando = true;
+
+        CharacterController controller =
+            jogador.GetComponent<CharacterController>();
+
+        if (controller != null)
+        {
+            controller.enabled = false;
+        }
+
+        jogador.transform.position = destino.position;
+        jogador.transform.rotation = destino.rotation;
+
+        if (controller != null)
+        {
+            controller.enabled = true;
+        }
+
+        jogadorPerto = false;
+
+        // Impede que o teletransporte seja ativado novamente imediatamente
+        yield return new WaitForSeconds(0.5f);
+
+        teleportando = false;
     }
 }

@@ -6018,7 +6018,7 @@ PrefabInstance:
       objectReference: {fileID: 1357135835}
     - target: {fileID: 2770023832812837877, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3808254454562753664, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -6026,15 +6026,19 @@ PrefabInstance:
       objectReference: {fileID: 1167136694}
     - target: {fileID: 3839930956063286604, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5356266567099751270, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_Name
       value: "Configura\xE7\xE3o"
       objectReference: {fileID: 0}
+    - target: {fileID: 5356266567099751270, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5356774651028588901, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5675799675143707373, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: audioSource
@@ -6046,7 +6050,7 @@ PrefabInstance:
       objectReference: {fileID: 532737863}
     - target: {fileID: 6527141008733495913, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
