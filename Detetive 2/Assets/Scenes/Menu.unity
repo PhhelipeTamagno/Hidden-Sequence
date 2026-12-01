@@ -6017,13 +6017,25 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1357135835}
     - target: {fileID: 2770023832812837877, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2770023832812837877, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2770023832812837877, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 3808254454562753664, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1167136694}
+    - target: {fileID: 3839930956063286604, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 3839930956063286604, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -6044,6 +6056,10 @@ PrefabInstance:
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 1357135835}
+    - target: {fileID: 5926216857687390088, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
+      propertyPath: m_Value
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5926216857687390088, guid: 79435fea7bed3204ca8fc5866d27db6f, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

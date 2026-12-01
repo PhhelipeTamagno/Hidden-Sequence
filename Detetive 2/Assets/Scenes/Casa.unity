@@ -3037,6 +3037,9 @@ MonoBehaviour:
     corEncontrado: {r: 0.07035947, g: 1, b: 0, a: 1}
     corNaoEncontrado: {r: 0, g: 0, b: 0, a: 1}
     encontrado: 0
+  audioSource: {fileID: 393070237}
+  somGarrafa: {fileID: 8300000, guid: cd9bed56bc5b51143ada6f03332d2c9e, type: 3}
+  somFaca: {fileID: 8300000, guid: cd9bed56bc5b51143ada6f03332d2c9e, type: 3}
   elementosParaEsconder:
   - {fileID: 431910568}
   - {fileID: 2025295608}
@@ -7428,10 +7431,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -342.82007
       objectReference: {fileID: 0}
+    - target: {fileID: 4633386667272713580, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4633386667272713580, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4810547139999490365, guid: 60be908c6d035074f8e0835432b98735, type: 3}
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 393070237}
+    - target: {fileID: 5900682140272335897, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5900682140272335897, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5900682140272335897, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5980530248464521471, guid: 60be908c6d035074f8e0835432b98735, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -7448,9 +7471,33 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: ExitToMenu
       objectReference: {fileID: 0}
+    - target: {fileID: 6548066863918119022, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_Value
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6688420860669482943, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6688420860669482943, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6989898976564864578, guid: 60be908c6d035074f8e0835432b98735, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -3.7999878
+      objectReference: {fileID: 0}
+    - target: {fileID: 7097446978966959060, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7097446978966959060, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7097446978966959060, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7333200650811370089, guid: 60be908c6d035074f8e0835432b98735, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -7467,6 +7514,10 @@ PrefabInstance:
     - target: {fileID: 7610854968691556778, guid: 60be908c6d035074f8e0835432b98735, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: Resume
+      objectReference: {fileID: 0}
+    - target: {fileID: 7988279676278696777, guid: 60be908c6d035074f8e0835432b98735, type: 3}
+      propertyPath: m_Value
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7988279676278696777, guid: 60be908c6d035074f8e0835432b98735, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -8950,7 +9001,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 55e78d39867225e45969b02a99c82c57, type: 3}
       propertyPath: m_TagString
-      value: Interagivel
+      value: interagivel
       objectReference: {fileID: 0}
     - target: {fileID: 8416272007918961125, guid: 55e78d39867225e45969b02a99c82c57, type: 3}
       propertyPath: m_Layer
@@ -14807,6 +14858,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5109059014804063052, guid: da92ac0e1bcbe4946a4b644f506fb09f, type: 3}
+      propertyPath: m_Volume
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5109059014804063052, guid: da92ac0e1bcbe4946a4b644f506fb09f, type: 3}
       propertyPath: m_Resource
       value: 
