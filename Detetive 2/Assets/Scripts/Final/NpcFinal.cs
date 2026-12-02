@@ -98,11 +98,11 @@ public class NpcFinal : MonoBehaviour
         "Essas digitais... nao... isso nao pode ser possivel.";
 
     [Header("Confissao")]
-    public TMP_Text textoConfissao;             
+    public TMP_Text textoConfissao;
     public float esperaAntesConfissao = 1f;
-    public float tempoEntreBlocos = 0.4f;       
-    public float tempoMinimoBloco = 3f;           
-    public float tempoPorLetraConfissao = 0.045f; 
+    public float tempoEntreBlocos = 0.4f;
+    public float tempoMinimoBloco = 3f;
+    public float tempoPorLetraConfissao = 0.045f;
 
     [TextArea(2, 5)]
     public string[] blocosConfissao =
@@ -141,6 +141,23 @@ public class NpcFinal : MonoBehaviour
     public GameObject popupExplicativo;
     public TMP_Text textoExplicacao;
     public float tempoPopup = 3f;
+
+    [Header("Temporizador da investigacao")]
+    public float tempoInvestigacao = 180f;
+    public TMP_Text textoTemporizador;
+
+    private float tempoRestante;
+    private bool temporizadorAtivo = true;
+    private Coroutine rotinaTemporizador;
+
+    [Header("Popup do policial - tempo esgotado")]
+    public GameObject popupPolicialTempo;
+    public TMP_Text textoPolicialTempo;
+    public float velocidadeDigitacaoPolicial = 0.035f;
+    public float tempoLeituraPopupPolicial = 3f;
+
+    [Header("Cena de derrota")]
+    public string nomeCenaDerrota = "CenaDerrota";
 
     private bool garrafaApresentada;
     private bool facaApresentada;
@@ -253,6 +270,13 @@ public class NpcFinal : MonoBehaviour
 
         if (botaoEnviar != null)
             botaoEnviar.interactable = true;
+
+        if (popupPolicialTempo != null)
+            popupPolicialTempo.SetActive(false);
+
+        tempoRestante = tempoInvestigacao;
+        temporizadorAtivo = true;
+        rotinaTemporizador = StartCoroutine(ContagemRegressiva());
 
         StartCoroutine(MostrarPopup());
     }
@@ -449,7 +473,36 @@ public class NpcFinal : MonoBehaviour
         string pergunta = campoTexto.text.Trim();
         campoTexto.text = "";
 
+        // Permite a acusacao correta mesmo sem apresentar as pistas.
+        if (DetectarAcusacaoEstacaDeGelo(pergunta))
+        {
+            StartCoroutine(IniciarConfissao());
+            return;
+        }
+
         StartCoroutine(ResponderPergunta(pergunta));
+    }
+
+    bool DetectarAcusacaoEstacaDeGelo(string pergunta)
+    {
+        string texto = Normalizar(pergunta);
+
+        bool mencionaEstaca = ContemAlgum(
+            texto, "estaca", "ponta de gelo"
+        );
+
+        bool mencionaGelo = ContemAlgum(
+            texto, "gelo", "congelada", "congelado"
+        );
+
+        bool mencionaCrimeOuUso = ContemAlgum(
+            texto,
+            "matar", "matou", "assassinou", "assassinato",
+            "vitima", "crime", "arma", "utilizou",
+            "usou", "feito", "fabricou", "esculpiu"
+        );
+
+        return mencionaEstaca && mencionaGelo && mencionaCrimeOuUso;
     }
 
     IEnumerator ResponderPergunta(string pergunta)
@@ -866,6 +919,18 @@ public class NpcFinal : MonoBehaviour
         confissaoIniciada = true;
         respondendo = true;
 
+        // A confissao encerra a contagem regressiva.
+        temporizadorAtivo = false;
+
+        if (rotinaTemporizador != null)
+        {
+            StopCoroutine(rotinaTemporizador);
+            rotinaTemporizador = null;
+        }
+
+        if (textoTemporizador != null)
+            textoTemporizador.gameObject.SetActive(false);
+
         PararContador(ref contadorGarrafaCoroutine, contadorGarrafa);
         PararContador(ref contadorFacaCoroutine, contadorFaca);
         PararContador(ref contadorDigitalCoroutine, contadorDigital);
@@ -921,11 +986,11 @@ public class NpcFinal : MonoBehaviour
             if (textoConfissao != null)
                 textoConfissao.text = bloco;
 
-         
+
             if (triggersConfissao != null && triggersConfissao.Length > 0)
                 TocarAnimacao(triggersConfissao[i % triggersConfissao.Length]);
 
-           
+
             float tempoBloco = Mathf.Max(
                 tempoMinimoBloco,
                 bloco.Length * tempoPorLetraConfissao
@@ -933,7 +998,7 @@ public class NpcFinal : MonoBehaviour
 
             yield return new WaitForSeconds(tempoBloco);
 
-           
+
             if (textoConfissao != null)
                 textoConfissao.text = "";
 
@@ -945,13 +1010,13 @@ public class NpcFinal : MonoBehaviour
 
         if (transition != null)
         {
-            
+
             transition.gameObject.SetActive(true);
             yield return new WaitForSeconds(delayTransicao);
         }
         else
         {
-           
+
             yield return StartCoroutine(FadeParaPreto());
         }
 
@@ -959,6 +1024,101 @@ public class NpcFinal : MonoBehaviour
             painelProvas.SetActive(false);
 
         SceneManager.LoadScene(nomeProximaCena);
+    }
+
+    IEnumerator ContagemRegressiva()
+    {
+        while (tempoRestante > 0f && temporizadorAtivo)
+        {
+            if (textoTemporizador != null)
+            {
+                int minutos = Mathf.FloorToInt(tempoRestante / 60f);
+                int segundos = Mathf.FloorToInt(tempoRestante % 60f);
+
+                textoTemporizador.text =
+                    minutos.ToString("00") + ":" +
+                    segundos.ToString("00");
+            }
+
+            tempoRestante -= Time.deltaTime;
+            yield return null;
+        }
+
+        if (textoTemporizador != null)
+            textoTemporizador.text = "00:00";
+
+        if (temporizadorAtivo && !confissaoIniciada)
+        {
+            temporizadorAtivo = false;
+            rotinaTemporizador = null;
+            StartCoroutine(DerrotaPorTempo());
+        }
+    }
+
+    IEnumerator DerrotaPorTempo()
+    {
+        if (confissaoIniciada)
+            yield break;
+
+        respondendo = true;
+        temporizadorAtivo = false;
+        BloquearInterrogatorio();
+
+        if (campoTexto != null)
+            campoTexto.gameObject.SetActive(false);
+
+        if (botaoEnviar != null)
+            botaoEnviar.gameObject.SetActive(false);
+
+        if (botaoOlharCaderno != null)
+            botaoOlharCaderno.interactable = false;
+
+        if (playerMovement != null)
+            playerMovement.enabled = false;
+
+        if (painelProvas != null)
+            painelProvas.SetActive(false);
+
+        if (painelCaderno != null)
+            painelCaderno.SetActive(false);
+
+        if (painelFalaJogador != null)
+            painelFalaJogador.SetActive(false);
+
+        if (painelRespostaSuspeito != null)
+            painelRespostaSuspeito.SetActive(false);
+
+        if (popupPolicialTempo != null)
+            popupPolicialTempo.SetActive(true);
+
+        string mensagem =
+            "Detetive, o tempo acabou, nao podemos manter ele preso aqui, vamos ter que soltar.";
+
+        if (textoPolicialTempo != null)
+        {
+            textoPolicialTempo.text = "";
+            textoPolicialTempo.gameObject.SetActive(true);
+
+            foreach (char letra in mensagem)
+            {
+                textoPolicialTempo.text += letra;
+                yield return new WaitForSeconds(velocidadeDigitacaoPolicial);
+            }
+        }
+
+        yield return new WaitForSeconds(tempoLeituraPopupPolicial);
+
+        if (transition != null)
+        {
+            transition.gameObject.SetActive(true);
+            yield return new WaitForSeconds(delayTransicao);
+        }
+        else
+        {
+            yield return StartCoroutine(FadeParaPreto());
+        }
+
+        SceneManager.LoadScene(nomeCenaDerrota);
     }
 
     void TocarAnimacao(string nomeTrigger)
