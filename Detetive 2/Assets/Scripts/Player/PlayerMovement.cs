@@ -48,7 +48,10 @@ public class PlayerMovement : MonoBehaviour
     public AudioClip somPassos;
 
     [Range(0f, 1f)]
-    public float volumePassos = 1f;
+    public float volumePassos = 0.65f;
+
+    private const float DURACAO_TRANSICAO_PASSOS = 0.12f;
+    private bool pararPassosAposTransicao;
 
     void Start()
     {
@@ -57,13 +60,7 @@ public class PlayerMovement : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        if (audioPassos != null)
-        {
-            audioPassos.clip = somPassos;
-            audioPassos.volume = volumePassos;
-            audioPassos.loop = true;
-            audioPassos.playOnAwake = false;
-        }
+        PrepararFonteDePassos();
     }
 
     void Update()
@@ -71,6 +68,7 @@ public class PlayerMovement : MonoBehaviour
         if (usandoComputador)
         {
             PararPassos();
+            AtualizarVolumePassos();
 
             if (Input.GetKeyDown(KeyCode.E))
             {
@@ -84,6 +82,7 @@ public class PlayerMovement : MonoBehaviour
         if (!mouseTravado)
         {
             PararPassos();
+            AtualizarVolumePassos();
 
             if (Input.GetKeyDown(KeyCode.V))
             {
@@ -175,7 +174,10 @@ public class PlayerMovement : MonoBehaviour
                 andando
             );
         }
-        if (andando && controller.isGrounded && velocidade > 0)
+        Vector3 velocidadeHorizontal = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
+        bool jogadorSeMoveNoChao = controller.isGrounded && velocidadeHorizontal.sqrMagnitude > 0.04f;
+
+        if (jogadorSeMoveNoChao)
         {
             TocarPassos();
         }
@@ -183,6 +185,8 @@ public class PlayerMovement : MonoBehaviour
         {
             PararPassos();
         }
+
+        AtualizarVolumePassos();
 
         Ray ray =
             new Ray(
@@ -305,8 +309,11 @@ public class PlayerMovement : MonoBehaviour
         if (audioPassos == null || somPassos == null)
             return;
 
+        pararPassosAposTransicao = false;
+
         if (!audioPassos.isPlaying)
         {
+            audioPassos.volume = 0f;
             audioPassos.Play();
         }
     }
@@ -314,8 +321,96 @@ public class PlayerMovement : MonoBehaviour
     void PararPassos()
     {
         if (audioPassos != null && audioPassos.isPlaying)
+            pararPassosAposTransicao = true;
+    }
+
+    private void AtualizarVolumePassos()
+    {
+        if (audioPassos == null)
+            return;
+
+        if (!audioPassos.isPlaying)
+        {
+            audioPassos.volume = volumePassos;
+            pararPassosAposTransicao = false;
+            return;
+        }
+
+        float volumeAlvo = pararPassosAposTransicao ? 0f : volumePassos;
+        float velocidadeFade = Mathf.Max(volumePassos, 0.05f) / DURACAO_TRANSICAO_PASSOS;
+        audioPassos.volume = Mathf.MoveTowards(
+            audioPassos.volume,
+            volumeAlvo,
+            velocidadeFade * Time.unscaledDeltaTime);
+
+        if (pararPassosAposTransicao && audioPassos.volume <= 0.001f)
         {
             audioPassos.Stop();
+            audioPassos.volume = volumePassos;
+            pararPassosAposTransicao = false;
         }
+    }
+
+    private void PrepararFonteDePassos()
+    {
+        if (audioPassos != null && FonteCompartilhadaComBotoes(audioPassos))
+            audioPassos.Stop();
+
+        if (audioPassos == null || FonteCompartilhadaComBotoes(audioPassos))
+        {
+            Transform objetoPassos = transform.Find("Audio Passos");
+            bool criarFonte = objetoPassos == null;
+
+            if (objetoPassos == null)
+            {
+                GameObject novoObjeto = new GameObject("Audio Passos");
+                objetoPassos = novoObjeto.transform;
+                objetoPassos.SetParent(transform, false);
+            }
+
+            audioPassos = objetoPassos.GetComponent<AudioSource>();
+            if (audioPassos == null)
+            {
+                audioPassos = objetoPassos.gameObject.AddComponent<AudioSource>();
+                criarFonte = true;
+            }
+
+            if (criarFonte)
+                audioPassos.spatialBlend = 1f;
+        }
+
+        audioPassos.Stop();
+        audioPassos.clip = somPassos;
+        audioPassos.volume = volumePassos;
+        audioPassos.loop = true;
+        audioPassos.playOnAwake = false;
+        AudioManager.ColocarFonteEmEfeitos(audioPassos);
+    }
+
+    private static bool FonteCompartilhadaComBotoes(AudioSource fonte)
+    {
+        if (fonte == null)
+            return false;
+
+        string nomeObjeto = fonte.gameObject.name.ToLowerInvariant();
+        string nomeClipe = fonte.clip != null ? fonte.clip.name.ToLowerInvariant() : string.Empty;
+        if (nomeObjeto.Contains("efeitos") || nomeClipe.Contains("botão") ||
+            nomeClipe.Contains("botao") || nomeClipe.Contains("button") ||
+            nomeClipe.Contains("click") || nomeClipe.Contains("clique"))
+        {
+            return true;
+        }
+
+        MenuButtonEffect[] botoes = FindObjectsByType<MenuButtonEffect>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+
+        foreach (MenuButtonEffect botao in botoes)
+        {
+            if (botao != null && botao.FonteDeAudio == fonte)
+                return true;
+        }
+
+        return false;
     }
 }

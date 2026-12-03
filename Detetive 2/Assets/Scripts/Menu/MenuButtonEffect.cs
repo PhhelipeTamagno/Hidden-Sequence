@@ -19,6 +19,14 @@ public class MenuButtonEffect : MonoBehaviour,
     [SerializeField] private AudioClip somHover;
     [SerializeField] private AudioClip somClique;
 
+    public AudioSource FonteDeAudio => audioSource;
+
+    private void Awake()
+    {
+        if (audioSource == null)
+            audioSource = AudioManager.FonteDeAudioParaBotoes;
+    }
+
     private Vector3 escalaOriginal;
     private Vector3 escalaAlvo;
 

@@ -50,9 +50,9 @@ AudioMixerController:
   m_UpdateMode: 0
   m_ExposedParameters:
   - guid: e77c920798e93c446a6bf84d6efee088
-    name: MyExposedParam
+    name: EfeitosVolume
   - guid: 1835c020d0f30864d9df763e30f1386a
-    name: MyExposedParam 1
+    name: MasterVolume
   m_AudioMixerGroupViews:
   - guids:
     - 81cdfaf09d41ea04a8323649fd41c8ae
