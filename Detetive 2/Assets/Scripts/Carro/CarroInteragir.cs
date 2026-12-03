@@ -53,6 +53,7 @@ public class CarroInteragir : MonoBehaviour
     private Camera cameraPlayerAtual;
 
     private bool playerDentro = false;
+    private CarroSistema carroSistema;
 
 
     private CursorLockMode cursorLockAnterior;
@@ -76,8 +77,8 @@ public class CarroInteragir : MonoBehaviour
         }
 
 
-        if (carroController != null)
-            carroController.enabled = false;
+        carroSistema = GetComponent<CarroSistema>();
+        DefinirControleCarro(false);
 
 
         if (cameraCarro != null)
@@ -89,6 +90,15 @@ public class CarroInteragir : MonoBehaviour
             indicadorDestino.mostrarIndicador = false;
     }
 
+
+    void DefinirControleCarro(bool ativo)
+    {
+        if (carroController == null)
+            return;
+
+        // O CarroSistema ja move este Rigidbody; evitar dois controles ao mesmo tempo.
+        carroController.enabled = ativo && carroSistema == null;
+    }
 
     bool ContemNulos(Renderer[] array)
     {
@@ -191,6 +201,9 @@ public class CarroInteragir : MonoBehaviour
         playerInteracaoAtual =
             player.GetComponent<PlayerInteracao>();
 
+        if (carroSistema != null)
+            carroSistema.EntrarPorInteracao(player);
+
 
         RemoverDestaque();
 
@@ -228,9 +241,8 @@ public class CarroInteragir : MonoBehaviour
             cameraCarro.gameObject.SetActive(true);
 
 
-        // Liga controle do carro
-        if (carroController != null)
-            carroController.enabled = true;
+        // Mantem o controle antigo desligado quando o CarroSistema esta presente.
+        DefinirControleCarro(true);
 
 
         // =====================================================
@@ -388,8 +400,7 @@ public class CarroInteragir : MonoBehaviour
         // DESLIGA CARRO
         // =====================================================
 
-        if (carroController != null)
-            carroController.enabled = false;
+        DefinirControleCarro(false);
 
 
         // =====================================================

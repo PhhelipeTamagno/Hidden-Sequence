@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Rigidbody))]
 public class CarroSistema : MonoBehaviour
@@ -94,6 +96,7 @@ public class CarroSistema : MonoBehaviour
     private CharacterController playerController;
 
     private bool jogadorDentro = false;
+    private int frameDeEntrada = -1;
 
     private float aceleracao = 0f;
     private float direcao = 0f;
@@ -101,12 +104,17 @@ public class CarroSistema : MonoBehaviour
 
     private Quaternion rotacaoInicialCamera = Quaternion.identity;
 
+    private Canvas velocimetroCanvas;
+    private TextMeshProUGUI velocimetroTexto;
+
     private float giroHorizontal = 0f;
     private float giroVertical = 0f;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+
+        CriarVelocimetro();
 
         if (player != null)
         {
@@ -166,6 +174,8 @@ public class CarroSistema : MonoBehaviour
 
     void Update()
     {
+        AtualizarVelocimetro();
+
         if (Keyboard.current == null)
             return;
 
@@ -181,7 +191,8 @@ public class CarroSistema : MonoBehaviour
 
             LerBuzinaESirene();
 
-            if (Keyboard.current.eKey.wasPressedThisFrame)
+            if (Keyboard.current.eKey.wasPressedThisFrame &&
+                Time.frameCount != frameDeEntrada)
             {
                 SairDoCarro();
             }
@@ -196,6 +207,8 @@ public class CarroSistema : MonoBehaviour
             return;
 
         AplicarMotor();
+
+        LimitarVelocidadeLongitudinal();
 
         AplicarAderencia();
 
@@ -245,12 +258,24 @@ public class CarroSistema : MonoBehaviour
         }
     }
 
+    public void EntrarPorInteracao(GameObject jogador)
+    {
+        if (jogador != null)
+        {
+            player = jogador;
+            playerController = jogador.GetComponent<CharacterController>();
+        }
+
+        EntrarNoCarro();
+    }
+
     void EntrarNoCarro()
     {
         if (jogadorDentro)
             return;
 
         jogadorDentro = true;
+        frameDeEntrada = Time.frameCount;
 
         if (playerController != null)
         {
@@ -681,6 +706,118 @@ public class CarroSistema : MonoBehaviour
                 vel.y,
                 horizontal.z
             );
+    }
+
+    void LimitarVelocidadeLongitudinal()
+    {
+        Vector3 frente = GetDirecaoFrenteHorizontal();
+        Vector3 velocidade = rb.linearVelocity;
+        Vector3 velocidadeHorizontal = new Vector3(velocidade.x, 0f, velocidade.z);
+        float velocidadeFrente = Vector3.Dot(velocidadeHorizontal, frente);
+
+        float limiteFrente = Mathf.Max(0f, velocidadeMaxima);
+        float limiteTras = Mathf.Max(0f, velocidadeRe);
+
+        if (velocidadeFrente > limiteFrente)
+        {
+            velocidadeHorizontal -= frente * (velocidadeFrente - limiteFrente);
+        }
+        else if (velocidadeFrente < -limiteTras)
+        {
+            velocidadeHorizontal -= frente * (velocidadeFrente + limiteTras);
+        }
+
+        rb.linearVelocity = new Vector3(
+            velocidadeHorizontal.x,
+            velocidade.y,
+            velocidadeHorizontal.z
+        );
+    }
+
+    void CriarVelocimetro()
+    {
+        GameObject canvasObject = new GameObject(
+            "Velocimetro do carro",
+            typeof(Canvas),
+            typeof(CanvasScaler)
+        );
+
+        velocimetroCanvas = canvasObject.GetComponent<Canvas>();
+        velocimetroCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        velocimetroCanvas.sortingOrder = 100;
+
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        GameObject painelObject = new GameObject(
+            "Painel do velocimetro",
+            typeof(RectTransform),
+            typeof(Image)
+        );
+        painelObject.transform.SetParent(canvasObject.transform, false);
+
+        RectTransform painelRect = painelObject.GetComponent<RectTransform>();
+        painelRect.anchorMin = new Vector2(1f, 0f);
+        painelRect.anchorMax = new Vector2(1f, 0f);
+        painelRect.pivot = new Vector2(1f, 0f);
+        painelRect.anchoredPosition = new Vector2(-36f, 36f);
+        painelRect.sizeDelta = new Vector2(230f, 112f);
+
+        Image painelImagem = painelObject.GetComponent<Image>();
+        painelImagem.color = new Color(0.035f, 0.055f, 0.075f, 0.88f);
+        painelImagem.raycastTarget = false;
+
+        GameObject textoObject = new GameObject(
+            "Leitura da velocidade",
+            typeof(RectTransform),
+            typeof(TextMeshProUGUI)
+        );
+        textoObject.transform.SetParent(painelObject.transform, false);
+
+        RectTransform textoRect = textoObject.GetComponent<RectTransform>();
+        textoRect.anchorMin = Vector2.zero;
+        textoRect.anchorMax = Vector2.one;
+        textoRect.offsetMin = new Vector2(8f, 5f);
+        textoRect.offsetMax = new Vector2(-8f, -5f);
+
+        velocimetroTexto = textoObject.GetComponent<TextMeshProUGUI>();
+        velocimetroTexto.font = TMP_Settings.defaultFontAsset;
+        if (velocimetroTexto.font == null)
+        {
+            velocimetroTexto.font = Resources.Load<TMP_FontAsset>(
+                "Fonts & Materials/LiberationSans SDF"
+            );
+        }
+        velocimetroTexto.alignment = TextAlignmentOptions.Center;
+        velocimetroTexto.fontSize = 22f;
+        velocimetroTexto.color = Color.white;
+        velocimetroTexto.richText = true;
+        velocimetroTexto.enableWordWrapping = false;
+        velocimetroTexto.raycastTarget = false;
+        velocimetroTexto.text = "<size=18>VELOCIDADE</size>\n<size=48>000</size> <size=17>km/h</size>";
+
+        velocimetroCanvas.enabled = false;
+    }
+
+    void AtualizarVelocimetro()
+    {
+        if (velocimetroCanvas == null || rb == null)
+            return;
+
+        velocimetroCanvas.enabled = jogadorDentro;
+        if (!jogadorDentro || velocimetroTexto == null)
+            return;
+
+        float velocidadeKmh =
+            Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up).magnitude * 3.6f;
+        int velocidadeExibida = Mathf.RoundToInt(velocidadeKmh);
+
+        velocimetroTexto.text =
+            "<size=18>VELOCIDADE</size>\n<size=48>" +
+            velocidadeExibida.ToString("000") +
+            "</size> <size=17>km/h</size>";
     }
 
     void AplicarAderencia()
