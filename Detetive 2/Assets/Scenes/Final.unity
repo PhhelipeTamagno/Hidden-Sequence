@@ -7548,7 +7548,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: 38.693604, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -10445,8 +10445,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 50.9
+  m_fontSizeBase: 50.9
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -12878,14 +12878,14 @@ RectTransform:
   m_GameObject: {fileID: 1960891578}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.6157478, y: 0.6157478, z: 0.6157478}
+  m_LocalScale: {x: 1.1542257, y: 0.9718977, z: 0.9718977}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1082513303}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -506, y: 1.2794}
+  m_AnchoredPosition: {x: -515.6, y: 24.5}
   m_SizeDelta: {x: 194.7122, y: 171.3581}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1960891580
@@ -12908,7 +12908,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 148642085, guid: 787b9061cc803234cb8df1dbd8c73fb8, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3d7a26f9ebad9ae47aff8ac7648f8b3e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -13073,7 +13073,7 @@ MonoBehaviour:
   popupExplicativo: {fileID: 1586153278}
   textoExplicacao: {fileID: 243509347}
   tempoPopup: 8
-  tempoInvestigacao: 10
+  tempoInvestigacao: 25
   textoTemporizador: {fileID: 1245693967}
   popupPolicialTempo: {fileID: 1082513302}
   textoPolicialTempo: {fileID: 600636047}
