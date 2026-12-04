@@ -15,14 +15,14 @@ public class CarroSistema : MonoBehaviour
     [Header("========== FRENAGEM ==========")]
 
     public float forcaFreio = 15000f;
-    public float desaceleracao = 6f;
+    public float desaceleracao = 2.5f;
 
     [Header("========== DIREÇÃO ==========")]
 
     public float anguloMaximo = 32f;
     public float distanciaEixos = 2.6f;
     public float velocidadeVolante = 5f;
-    public float perdaVelocidadeCurva = 8f;
+    public float perdaVelocidadeCurva = 0.8f;
 
     [Header("========== ADERÊNCIA ==========")]
 
@@ -93,35 +93,25 @@ public class CarroSistema : MonoBehaviour
     public bool frenteNoEixoX = true;
 
     private Rigidbody rb;
-    private CharacterController playerController;
 
     private bool jogadorDentro = false;
     private bool colisaoParouCarro = false;
-    private int frameDeEntrada = -1;
+    private int direcaoEscapeColisao = 0;
 
     private float aceleracao = 0f;
     private float direcao = 0f;
     private float direcaoSuave = 0f;
 
-    private Quaternion rotacaoInicialCamera = Quaternion.identity;
 
     private Canvas velocimetroCanvas;
     private TextMeshProUGUI velocimetroTexto;
 
-    private float giroHorizontal = 0f;
-    private float giroVertical = 0f;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
 
         CriarVelocimetro();
-
-        if (player != null)
-        {
-            playerController =
-                player.GetComponent<CharacterController>();
-        }
 
         rb.interpolation =
             RigidbodyInterpolation.Interpolate;
@@ -135,10 +125,7 @@ public class CarroSistema : MonoBehaviour
 
         if (cameraCarro != null)
         {
-            rotacaoInicialCamera =
-                cameraCarro.transform.localRotation;
-
-            cameraCarro.gameObject.SetActive(false);
+            cameraCarro.enabled = false;
         }
 
         if (somMotor != null)
@@ -177,28 +164,14 @@ public class CarroSistema : MonoBehaviour
     {
         AtualizarVelocimetro();
 
-        if (Keyboard.current == null)
+        if (!jogadorDentro || Keyboard.current == null)
+        {
+            AtualizarSomMotor();
             return;
-
-        if (!jogadorDentro)
-        {
-            VerificarEntrada();
-        }
-        else
-        {
-            LerControles();
-
-            GirarCamera();
-
-            LerBuzinaESirene();
-
-            if (Keyboard.current.eKey.wasPressedThisFrame &&
-                Time.frameCount != frameDeEntrada)
-            {
-                SairDoCarro();
-            }
         }
 
+        LerControles();
+        LerBuzinaESirene();
         AtualizarSomMotor();
     }
 
@@ -236,170 +209,66 @@ public class CarroSistema : MonoBehaviour
         return frente.normalized;
     }
 
-    void VerificarEntrada()
-    {
-        if (player == null)
-            return;
-
-        if (pontoEntrada == null)
-            return;
-
-        float distancia =
-            Vector3.Distance(
-                player.transform.position,
-                pontoEntrada.position
-            );
-
-        if (distancia <= distanciaEntrada)
-        {
-            if (Keyboard.current.eKey.wasPressedThisFrame)
-            {
-                EntrarNoCarro();
-            }
-        }
-    }
-
     public void EntrarPorInteracao(GameObject jogador)
-    {
-        if (jogador != null)
-        {
-            player = jogador;
-            playerController = jogador.GetComponent<CharacterController>();
-        }
-
-        EntrarNoCarro();
-    }
-
-    void EntrarNoCarro()
     {
         if (jogadorDentro)
             return;
 
+        if (jogador != null)
+            player = jogador;
+
         jogadorDentro = true;
-        frameDeEntrada = Time.frameCount;
-
-        if (playerController != null)
-        {
-            playerController.enabled = false;
-        }
-
-        if (player != null &&
-            pontoEntrada != null)
-        {
-            player.transform.position =
-                pontoEntrada.position;
-
-            player.transform.rotation =
-                pontoEntrada.rotation;
-        }
-
-        if (player != null)
-        {
-            player.SetActive(false);
-        }
+        colisaoParouCarro = false;
+        direcaoEscapeColisao = 0;
+        aceleracao = 0f;
+        direcao = 0f;
+        direcaoSuave = 0f;
 
         if (cameraCarro != null)
-        {
-            giroHorizontal = 0f;
-            giroVertical = 0f;
+            cameraCarro.enabled = true;
 
-            cameraCarro.transform.localRotation =
-                rotacaoInicialCamera;
-
-            cameraCarro.gameObject.SetActive(true);
-        }
-
-        if (esconderCursor)
-        {
-            Cursor.lockState =
-                CursorLockMode.Locked;
-
-            Cursor.visible = false;
-        }
-
-        if (somPorta != null &&
-            somPortaFechando != null)
-        {
-            somPorta.PlayOneShot(
-                somPortaFechando
-            );
-        }
+        if (somPorta != null && somPortaFechando != null)
+            somPorta.PlayOneShot(somPortaFechando);
 
         if (somMotor != null)
-        {
             somMotor.Play();
-        }
     }
 
-    void SairDoCarro()
+    public void SairPorInteracao()
     {
         if (!jogadorDentro)
             return;
 
         jogadorDentro = false;
-
-        if (cameraCarro != null)
-        {
-            cameraCarro.gameObject.SetActive(false);
-        }
-
-        if (player != null &&
-            pontoSaida != null)
-        {
-            player.transform.position =
-                pontoSaida.position;
-
-            player.transform.rotation =
-                pontoSaida.rotation;
-
-            player.SetActive(true);
-
-            if (playerController != null)
-            {
-                playerController.enabled = true;
-            }
-        }
-
-        if (esconderCursor)
-        {
-            Cursor.lockState =
-                CursorLockMode.None;
-
-            Cursor.visible = true;
-        }
-
-        if (somPorta != null &&
-            somPortaAbrindo != null)
-        {
-            somPorta.PlayOneShot(
-                somPortaAbrindo
-            );
-        }
-
-        if (somMotor != null)
-        {
-            somMotor.Stop();
-        }
-
-        if (somBuzina != null &&
-            somBuzina.isPlaying)
-        {
-            somBuzina.Stop();
-        }
-
-        rb.linearVelocity =
-            new Vector3(
-                0f,
-                rb.linearVelocity.y,
-                0f
-            );
-
-        rb.angularVelocity =
-            Vector3.zero;
-
         aceleracao = 0f;
         direcao = 0f;
         direcaoSuave = 0f;
+        colisaoParouCarro = false;
+        direcaoEscapeColisao = 0;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        if (cameraCarro != null)
+            cameraCarro.enabled = false;
+
+        if (somPorta != null && somPortaAbrindo != null)
+            somPorta.PlayOneShot(somPortaAbrindo);
+
+        if (somMotor != null)
+            somMotor.Stop();
+
+        if (somBuzina != null && somBuzina.isPlaying)
+            somBuzina.Stop();
+
+        if (somSirene != null && somSirene.isPlaying)
+            somSirene.Stop();
+
+        sireneLigada = false;
+        DefinirLuzesSirene(false);
     }
 
     void LerControles()
@@ -419,14 +288,23 @@ public class CarroSistema : MonoBehaviour
         bool d =
             Keyboard.current.dKey.isPressed;
 
-        if (!w && !s && !a && !d)
-        {
-            colisaoParouCarro = false;
-        }
-
         if (colisaoParouCarro)
         {
-            return;
+            bool controlesSoltos = !w && !s && !a && !d;
+            bool tentandoRecuar = direcaoEscapeColisao < 0 && s && !TrasBloqueado();
+            bool tentandoAvancar = direcaoEscapeColisao > 0 && w && !FrenteBloqueada();
+            bool colisaoSemDirecao = direcaoEscapeColisao == 0 &&
+                ((s && !TrasBloqueado()) || (w && !FrenteBloqueada()));
+
+            if (controlesSoltos || tentandoRecuar || tentandoAvancar || colisaoSemDirecao)
+            {
+                colisaoParouCarro = false;
+                direcaoEscapeColisao = 0;
+            }
+            else
+            {
+                return;
+            }
         }
 
         if (w &&
@@ -476,6 +354,9 @@ public class CarroSistema : MonoBehaviour
         {
             return;
         }
+
+        float velocidadeAntesDaColisao = Vector3.Dot(rb.linearVelocity, GetDirecaoFrenteHorizontal());
+        direcaoEscapeColisao = velocidadeAntesDaColisao > 0.1f ? -1 : velocidadeAntesDaColisao < -0.1f ? 1 : 0;
 
         Vector3 velocidade = rb.linearVelocity;
         rb.linearVelocity = new Vector3(0f, velocidade.y, 0f);
@@ -572,57 +453,6 @@ public class CarroSistema : MonoBehaviour
         }
     }
 
-    void GirarCamera()
-    {
-        if (cameraCarro == null)
-            return;
-
-        if (Mouse.current == null)
-            return;
-
-        Vector2 mouse =
-            Mouse.current.delta.ReadValue();
-
-        giroHorizontal +=
-            mouse.x *
-            sensibilidadeMouseX;
-
-        giroHorizontal =
-            Mathf.Clamp(
-                giroHorizontal,
-                -limiteHorizontal,
-                limiteHorizontal
-            );
-
-        if (inverterMouseY)
-        {
-            giroVertical +=
-                mouse.y *
-                sensibilidadeMouseY;
-        }
-        else
-        {
-            giroVertical -=
-                mouse.y *
-                sensibilidadeMouseY;
-        }
-
-        giroVertical =
-            Mathf.Clamp(
-                giroVertical,
-                -limiteCima,
-                limiteBaixo
-            );
-
-        cameraCarro.transform.localRotation =
-            rotacaoInicialCamera *
-            Quaternion.Euler(
-                giroVertical,
-                giroHorizontal,
-                0f
-            );
-    }
-
     void AplicarMotor()
     {
         Vector3 frente =
@@ -716,7 +546,7 @@ public class CarroSistema : MonoBehaviour
                 {
                     rb.AddForce(
                         -frente *
-                        (forcaMotor * 0.5f),
+                        (forcaMotor * 1f),
                         ForceMode.Force
                     );
                 }

@@ -38,24 +38,14 @@ public class SensorDirecaoCarro : MonoBehaviour
 
     private void OnTriggerEnter(Collider outro)
     {
-        if (outro == null)
-            return;
-
-        if (outro.transform.IsChildOf(transform.root))
-            return;
-
-        objetosDentro.Add(outro);
+        if (PodeBloquear(outro))
+            objetosDentro.Add(outro);
     }
 
     private void OnTriggerStay(Collider outro)
     {
-        if (outro == null)
-            return;
-
-        if (outro.transform.IsChildOf(transform.root))
-            return;
-
-        objetosDentro.Add(outro);
+        if (PodeBloquear(outro))
+            objetosDentro.Add(outro);
     }
 
     private void OnTriggerExit(Collider outro)
@@ -66,10 +56,17 @@ public class SensorDirecaoCarro : MonoBehaviour
         objetosDentro.Remove(outro);
     }
 
+    private bool PodeBloquear(Collider collider)
+    {
+        return collider != null &&
+            collider.enabled &&
+            collider.gameObject.activeInHierarchy &&
+            !collider.isTrigger &&
+            !collider.transform.IsChildOf(transform.root);
+    }
+
     private void LimparObjetosInvalidos()
     {
-        objetosDentro.RemoveWhere(
-            collider => collider == null
-        );
+        objetosDentro.RemoveWhere(collider => !PodeBloquear(collider));
     }
 }

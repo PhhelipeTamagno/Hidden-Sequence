@@ -107,8 +107,14 @@ public class CarroInteragir : MonoBehaviour
         if (carroController == null)
             return;
 
-        // O CarroSistema ja move este Rigidbody; evitar dois controles ao mesmo tempo.
-        carroController.enabled = ativo && carroSistema == null;
+        if (carroSistema != null && carroSistema.enabled)
+        {
+            // CarroSistema controla o carro; mantem este componente ativo sem criar um segundo controle.
+            carroController.enabled = true;
+            return;
+        }
+
+        carroController.enabled = ativo;
     }
 
     bool ContemNulos(Renderer[] array)
@@ -215,8 +221,7 @@ public class CarroInteragir : MonoBehaviour
         if (carroSistema != null)
             carroSistema.EntrarPorInteracao(player);
 
-        if (carroSistema == null)
-            DesativarColisoresPlayer();
+        DesativarColisoresPlayer();
 
 
         RemoverDestaque();
@@ -293,12 +298,16 @@ public class CarroInteragir : MonoBehaviour
 
 
         // Câmera começa olhando para frente
+        Transform referenciaOrientacaoCamera =
+            carroSistema != null
+            ? carroSistema.transform
+            : carroController != null
+                ? carroController.transform
+                : transform;
+
         rotacaoHorizontal =
-            carroController != null
-            ? carroController.transform.eulerAngles.y
-            : transform.eulerAngles.y;
-
-
+            referenciaOrientacaoCamera.eulerAngles.y +
+            (carroSistema != null && carroSistema.frenteNoEixoX ? 90f : 0f);
         rotacaoVertical = 20f;
         AtualizarCameraCarro();
 
@@ -354,6 +363,9 @@ public class CarroInteragir : MonoBehaviour
 
 
         playerDentro = false;
+
+        if (carroSistema != null)
+            carroSistema.SairPorInteracao();
 
 
         // =====================================================

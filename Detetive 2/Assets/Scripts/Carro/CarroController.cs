@@ -20,6 +20,7 @@ public class CarroController : MonoBehaviour
     public AudioClip somSair;
 
     private Rigidbody rb;
+    private bool controleViaCarroSistema;
     private float vertical;
     private float horizontal;
     private float velocidadeAtual = 0f;
@@ -31,6 +32,8 @@ public class CarroController : MonoBehaviour
 
     void Awake()
     {
+        CarroSistema sistema = GetComponent<CarroSistema>();
+        controleViaCarroSistema = sistema != null && sistema.enabled;
         rb = GetComponent<Rigidbody>();
 
         rb.constraints =
@@ -40,7 +43,8 @@ public class CarroController : MonoBehaviour
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
 
-        CriarVelocimetro();
+        if (!controleViaCarroSistema)
+            CriarVelocimetro();
     }
 
     void OnEnable()
@@ -54,6 +58,9 @@ public class CarroController : MonoBehaviour
         if (velocimetroCanvasGroup != null)
             velocimetroCanvasGroup.alpha = 0f;
 
+        if (controleViaCarroSistema)
+            return;
+
         vertical = 0f;
         horizontal = 0f;
         velocidadeAtual = 0f;
@@ -63,6 +70,9 @@ public class CarroController : MonoBehaviour
 
     void Update()
     {
+        if (controleViaCarroSistema)
+            return;
+
         vertical = Input.GetAxisRaw("Vertical");
         horizontal = Input.GetAxisRaw("Horizontal");
 
@@ -79,7 +89,7 @@ public class CarroController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!enabled || rb == null)
+        if (controleViaCarroSistema || !enabled || rb == null)
             return;
 
         if (colisaoParouCarro)
@@ -138,6 +148,9 @@ public class CarroController : MonoBehaviour
 
     void OnCollisionEnter(Collision colisao)
     {
+        if (controleViaCarroSistema)
+            return;
+
         if (rb == null || colisao == null || colisao.rigidbody == rb)
             return;
 

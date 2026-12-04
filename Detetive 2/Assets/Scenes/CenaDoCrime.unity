@@ -95986,15 +95986,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f88904e7df92f74b858a5ed631ea764, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarroSistema
-  velocidadeMaxima: 5
+  velocidadeMaxima: 15
   velocidadeRe: 4
-  forcaMotor: 500
+  forcaMotor: 4000
   forcaFreio: 15000
-  desaceleracao: 6
+  desaceleracao: 2.5
   anguloMaximo: 32
   distanciaEixos: 2.6
   velocidadeVolante: 5
-  perdaVelocidadeCurva: 8
+  perdaVelocidadeCurva: 0.8
   aderencia: 10
   sensorFrente: {fileID: 2124726660}
   sensorTras: {fileID: 1984476169}
