@@ -473,7 +473,7 @@ public class NpcFinal : MonoBehaviour
         string pergunta = campoTexto.text.Trim();
         campoTexto.text = "";
 
-        // Permite a acusacao correta mesmo sem apresentar as pistas.
+
         if (DetectarAcusacaoEstacaDeGelo(pergunta))
         {
             StartCoroutine(IniciarConfissao());
@@ -919,7 +919,7 @@ public class NpcFinal : MonoBehaviour
         confissaoIniciada = true;
         respondendo = true;
 
-        // A confissao encerra a contagem regressiva.
+
         temporizadorAtivo = false;
 
         if (rotinaTemporizador != null)
@@ -972,7 +972,7 @@ public class NpcFinal : MonoBehaviour
         }
 
         if (playerMovement != null)
-            playerMovement.enabled = false;
+            playerMovement.DefinirMovimentoBloqueado(true);
 
         yield return new WaitForSeconds(esperaAntesConfissao);
 
@@ -1092,7 +1092,7 @@ public class NpcFinal : MonoBehaviour
             popupPolicialTempo.SetActive(true);
 
         string mensagem =
-            "Detetive, o tempo acabou, nao podemos manter ele preso aqui, vamos ter que soltar.";
+            "Detetive, o tempo acabou, nao podemos manter ele preso aqui por mais tempo, vamos ter que solta-lo.";
 
         if (textoPolicialTempo != null)
         {

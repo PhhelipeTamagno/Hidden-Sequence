@@ -30,6 +30,9 @@ public class PlayerMovement : MonoBehaviour
 
     bool mouseTravado = true;
 
+    [Header("Bloqueio de movimento")]
+    public bool movimentoBloqueado = false;
+
     private PcInteragir ultimoPC;
 
     [Header("UI de interação")]
@@ -125,133 +128,148 @@ public class PlayerMovement : MonoBehaviour
             Vector3.up * mouseX
         );
 
-        float horizontal =
-            Input.GetAxisRaw("Horizontal");
-
-        float vertical =
-            Input.GetAxisRaw("Vertical");
-
-        Vector3 movimento =
-            transform.right * horizontal +
-            transform.forward * vertical;
-
-        movimento =
-            movimento.normalized *
-            velocidade;
-
-        if (controller.isGrounded)
+        if (!movimentoBloqueado)
         {
-            if (velocidadeY < 0)
-                velocidadeY = velocidadeQueda;
+            float horizontal =
+                Input.GetAxisRaw("Horizontal");
 
-            if (Input.GetKeyDown(KeyCode.Space))
+            float vertical =
+                Input.GetAxisRaw("Vertical");
+
+            Vector3 movimento =
+                transform.right * horizontal +
+                transform.forward * vertical;
+
+            movimento =
+                movimento.normalized *
+                velocidade;
+
+            if (controller.isGrounded)
             {
-                velocidadeY = forcaPulo;
-            }
-        }
-        else
-        {
-            velocidadeY +=
-                gravidade *
-                Time.deltaTime;
-        }
+                if (velocidadeY < 0)
+                    velocidadeY = velocidadeQueda;
 
-        movimento.y = velocidadeY;
-
-        controller.Move(
-            movimento *
-            Time.deltaTime
-        );
-
-        bool andando =
-            horizontal != 0 ||
-            vertical != 0;
-
-        if (animator != null)
-        {
-            animator.SetBool(
-                "isWalking",
-                andando
-            );
-        }
-        Vector3 velocidadeHorizontal = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
-        bool jogadorSeMoveNoChao = controller.isGrounded && velocidadeHorizontal.sqrMagnitude > 0.04f;
-
-        if (jogadorSeMoveNoChao)
-        {
-            TocarPassos();
-        }
-        else
-        {
-            PararPassos();
-        }
-
-        AtualizarVolumePassos();
-
-        Ray ray =
-            new Ray(
-                cameraTransform.position,
-                cameraTransform.forward
-            );
-
-        RaycastHit hit;
-
-        if (
-            Physics.Raycast(
-                ray,
-                out hit,
-                Mathf.Infinity
-            )
-        )
-        {
-            PcInteragir pc =
-                hit.collider.GetComponentInParent<PcInteragir>();
-
-            if (pc != null)
-            {
-                if (ultimoPC != pc)
+                if (Input.GetKeyDown(KeyCode.Space))
                 {
-                    if (ultimoPC != null)
-                        ultimoPC.RemoverDestaque();
-
-                    pc.Destacar();
-
-                    ultimoPC = pc;
-
-                    if (promptInteracao != null)
-                        promptInteracao.Mostrar();
+                    velocidadeY = forcaPulo;
                 }
+            }
+            else
+            {
+                velocidadeY +=
+                    gravidade *
+                    Time.deltaTime;
+            }
 
-                if (Input.GetKeyDown(KeyCode.E))
+            movimento.y = velocidadeY;
+
+            controller.Move(
+                movimento *
+                Time.deltaTime
+            );
+
+            bool andando =
+                horizontal != 0 ||
+                vertical != 0;
+
+            if (animator != null)
+            {
+                animator.SetBool(
+                    "isWalking",
+                    andando
+                );
+            }
+            Vector3 velocidadeHorizontal = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
+            bool jogadorSeMoveNoChao = controller.isGrounded && velocidadeHorizontal.sqrMagnitude > 0.04f;
+
+            if (jogadorSeMoveNoChao)
+            {
+                TocarPassos();
+            }
+            else
+            {
+                PararPassos();
+            }
+
+            AtualizarVolumePassos();
+
+            Ray ray =
+                new Ray(
+                    cameraTransform.position,
+                    cameraTransform.forward
+                );
+
+            RaycastHit hit;
+
+            if (
+                Physics.Raycast(
+                    ray,
+                    out hit,
+                    Mathf.Infinity
+                )
+            )
+            {
+                PcInteragir pc =
+                    hit.collider.GetComponentInParent<PcInteragir>();
+
+                if (pc != null)
                 {
-                    Debug.Log(
-                        "Tecla E pressionada, objeto acertado: " +
-                        hit.collider.gameObject.name
-                    );
+                    if (ultimoPC != pc)
+                    {
+                        if (ultimoPC != null)
+                            ultimoPC.RemoverDestaque();
 
-                    ComputadorInteract comp =
-                        hit.collider.GetComponentInParent<ComputadorInteract>();
+                        pc.Destacar();
 
-                    if (comp != null)
+                        ultimoPC = pc;
+
+                        if (promptInteracao != null)
+                            promptInteracao.Mostrar();
+                    }
+
+                    if (Input.GetKeyDown(KeyCode.E))
                     {
                         Debug.Log(
-                            "ComputadorInteract encontrado em: " +
-                            comp.gameObject.name
+                            "Tecla E pressionada, objeto acertado: " +
+                            hit.collider.gameObject.name
                         );
 
-                        computadorEmUso = comp;
+                        ComputadorInteract comp =
+                            hit.collider.GetComponentInParent<ComputadorInteract>();
 
-                        comp.UsarComputador(this);
+                        if (comp != null)
+                        {
+                            Debug.Log(
+                                "ComputadorInteract encontrado em: " +
+                                comp.gameObject.name
+                            );
+
+                            computadorEmUso = comp;
+
+                            comp.UsarComputador(this);
+
+                            if (promptInteracao != null)
+                                promptInteracao.Esconder();
+                        }
+                        else
+                        {
+                            Debug.LogWarning(
+                                "Nenhum ComputadorInteract encontrado no objeto ou nos pais de: " +
+                                hit.collider.gameObject.name
+                            );
+                        }
+                    }
+                }
+                else
+                {
+                    if (ultimoPC != null)
+                    {
+                        ultimoPC.RemoverDestaque();
+
+                        ultimoPC = null;
 
                         if (promptInteracao != null)
                             promptInteracao.Esconder();
-                    }
-                    else
-                    {
-                        Debug.LogWarning(
-                            "Nenhum ComputadorInteract encontrado no objeto ou nos pais de: " +
-                            hit.collider.gameObject.name
-                        );
                     }
                 }
             }
@@ -267,18 +285,14 @@ public class PlayerMovement : MonoBehaviour
                         promptInteracao.Esconder();
                 }
             }
+
         }
         else
         {
-            if (ultimoPC != null)
-            {
-                ultimoPC.RemoverDestaque();
-
-                ultimoPC = null;
-
-                if (promptInteracao != null)
-                    promptInteracao.Esconder();
-            }
+            PararPassos();
+            if (animator != null)
+                animator.SetBool("isWalking", false);
+            AtualizarVolumePassos();
         }
 
         if (Input.GetKeyDown(KeyCode.V))
@@ -301,6 +315,19 @@ public class PlayerMovement : MonoBehaviour
                     campoTexto.Select();
                 }
             }
+        }
+    }
+
+    public void DefinirMovimentoBloqueado(bool bloquear)
+    {
+        movimentoBloqueado = bloquear;
+
+        if (bloquear)
+        {
+            PararPassos();
+
+            if (animator != null)
+                animator.SetBool("isWalking", false);
         }
     }
 
