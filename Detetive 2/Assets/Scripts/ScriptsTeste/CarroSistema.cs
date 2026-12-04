@@ -96,6 +96,7 @@ public class CarroSistema : MonoBehaviour
     private CharacterController playerController;
 
     private bool jogadorDentro = false;
+    private bool colisaoParouCarro = false;
     private int frameDeEntrada = -1;
 
     private float aceleracao = 0f;
@@ -418,6 +419,16 @@ public class CarroSistema : MonoBehaviour
         bool d =
             Keyboard.current.dKey.isPressed;
 
+        if (!w && !s && !a && !d)
+        {
+            colisaoParouCarro = false;
+        }
+
+        if (colisaoParouCarro)
+        {
+            return;
+        }
+
         if (w &&
             !FrenteBloqueada())
         {
@@ -441,6 +452,38 @@ public class CarroSistema : MonoBehaviour
         {
             direcao = 1f;
         }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (rb == null || collision == null || collision.contactCount == 0)
+        {
+            return;
+        }
+
+        bool bateuEmUmaSuperficieVertical = false;
+
+        foreach (ContactPoint contato in collision.contacts)
+        {
+            if (Mathf.Abs(Vector3.Dot(contato.normal, Vector3.up)) < 0.65f)
+            {
+                bateuEmUmaSuperficieVertical = true;
+                break;
+            }
+        }
+
+        if (!bateuEmUmaSuperficieVertical)
+        {
+            return;
+        }
+
+        Vector3 velocidade = rb.linearVelocity;
+        rb.linearVelocity = new Vector3(0f, velocidade.y, 0f);
+        rb.angularVelocity = Vector3.zero;
+        aceleracao = 0f;
+        direcao = 0f;
+        direcaoSuave = 0f;
+        colisaoParouCarro = true;
     }
 
     bool FrenteBloqueada()
@@ -746,6 +789,11 @@ public class CarroSistema : MonoBehaviour
         velocimetroCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
         velocimetroCanvas.sortingOrder = 100;
 
+        CanvasGroup canvasGroup = canvasObject.AddComponent<CanvasGroup>();
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -794,11 +842,11 @@ public class CarroSistema : MonoBehaviour
         velocimetroTexto.fontSize = 22f;
         velocimetroTexto.color = Color.white;
         velocimetroTexto.richText = true;
-        velocimetroTexto.enableWordWrapping = false;
+        velocimetroTexto.textWrappingMode = TextWrappingModes.NoWrap;
         velocimetroTexto.raycastTarget = false;
         velocimetroTexto.text = "<size=18>VELOCIDADE</size>\n<size=48>000</size> <size=17>km/h</size>";
 
-        velocimetroCanvas.enabled = false;
+        velocimetroCanvas.enabled = true;
     }
 
     void AtualizarVelocimetro()
@@ -806,12 +854,20 @@ public class CarroSistema : MonoBehaviour
         if (velocimetroCanvas == null || rb == null)
             return;
 
-        velocimetroCanvas.enabled = jogadorDentro;
+        CanvasGroup canvasGroup = velocimetroCanvas.GetComponent<CanvasGroup>();
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = jogadorDentro ? 1f : 0f;
+        }
+
         if (!jogadorDentro || velocimetroTexto == null)
             return;
 
+        Vector3 velocidadeHorizontal =
+            Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up);
+
         float velocidadeKmh =
-            Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up).magnitude * 3.6f;
+            Mathf.Abs(Vector3.Dot(velocidadeHorizontal, GetDirecaoFrenteHorizontal())) * 3.6f;
         int velocidadeExibida = Mathf.RoundToInt(velocidadeKmh);
 
         velocimetroTexto.text =

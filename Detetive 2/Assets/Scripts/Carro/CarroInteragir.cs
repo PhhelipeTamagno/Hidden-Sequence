@@ -51,6 +51,12 @@ public class CarroInteragir : MonoBehaviour
     private PlayerInteracao playerInteracaoAtual;
 
     private Camera cameraPlayerAtual;
+    private AudioListener audioListenerPlayerAtual;
+    private AudioListener audioListenerCarro;
+    private Collider[] collidersPlayerAtual;
+    private bool[] collidersPlayerAtivosAntes;
+    private bool cameraPlayerAtivaAntes;
+    private bool audioListenerPlayerAtivoAntes;
 
     private bool playerDentro = false;
     private CarroSistema carroSistema;
@@ -82,7 +88,12 @@ public class CarroInteragir : MonoBehaviour
 
 
         if (cameraCarro != null)
-            cameraCarro.gameObject.SetActive(false);
+        {
+            cameraCarro.enabled = false;
+            audioListenerCarro = cameraCarro.GetComponent<AudioListener>();
+            if (audioListenerCarro != null)
+                audioListenerCarro.enabled = false;
+        }
 
 
         // Indicador começa desligado
@@ -204,6 +215,9 @@ public class CarroInteragir : MonoBehaviour
         if (carroSistema != null)
             carroSistema.EntrarPorInteracao(player);
 
+        if (carroSistema == null)
+            DesativarColisoresPlayer();
+
 
         RemoverDestaque();
 
@@ -223,22 +237,26 @@ public class CarroInteragir : MonoBehaviour
 
 
         // Pega câmera do player
-        if (playerInteracaoAtual != null &&
-            playerInteracaoAtual.cameraTransform != null)
+        cameraPlayerAtual = ObterCameraPlayer();
+        if (cameraPlayerAtual != null)
         {
-            cameraPlayerAtual =
-                playerInteracaoAtual.cameraTransform
-                .GetComponent<Camera>();
+            cameraPlayerAtivaAntes = cameraPlayerAtual.enabled;
+            audioListenerPlayerAtual = cameraPlayerAtual.GetComponent<AudioListener>();
+            audioListenerPlayerAtivoAntes =
+                audioListenerPlayerAtual != null && audioListenerPlayerAtual.enabled;
+
+            cameraPlayerAtual.enabled = false;
+            if (audioListenerPlayerAtual != null)
+                audioListenerPlayerAtual.enabled = false;
         }
 
-
-        if (cameraPlayerAtual != null)
-            cameraPlayerAtual.gameObject.SetActive(false);
-
-
-        // Liga câmera do carro
+        // Mantém a câmera ativa na hierarquia e alterna apenas os componentes de câmera/áudio.
         if (cameraCarro != null)
-            cameraCarro.gameObject.SetActive(true);
+        {
+            cameraCarro.enabled = true;
+            if (audioListenerCarro != null)
+                audioListenerCarro.enabled = true;
+        }
 
 
         // Mantem o controle antigo desligado quando o CarroSistema esta presente.
@@ -282,6 +300,7 @@ public class CarroInteragir : MonoBehaviour
 
 
         rotacaoVertical = 20f;
+        AtualizarCameraCarro();
 
 
         // Guarda estado do cursor
@@ -364,9 +383,13 @@ public class CarroInteragir : MonoBehaviour
                 playerAtual.transform.position.y;
 
 
-            playerAtual.transform.position =
-                posicaoSaida;
+            playerAtual.transform.SetPositionAndRotation(
+                posicaoSaida,
+                Quaternion.LookRotation(-carroTransform.right, Vector3.up)
+            );
         }
+
+        RestaurarColisoresPlayer();
 
 
         // =====================================================
@@ -389,11 +412,16 @@ public class CarroInteragir : MonoBehaviour
         // =====================================================
 
         if (cameraCarro != null)
-            cameraCarro.gameObject.SetActive(false);
+            cameraCarro.enabled = false;
 
+        if (audioListenerCarro != null)
+            audioListenerCarro.enabled = false;
 
         if (cameraPlayerAtual != null)
-            cameraPlayerAtual.gameObject.SetActive(true);
+            cameraPlayerAtual.enabled = cameraPlayerAtivaAntes;
+
+        if (audioListenerPlayerAtual != null)
+            audioListenerPlayerAtual.enabled = audioListenerPlayerAtivoAntes;
 
 
         // =====================================================
@@ -443,6 +471,9 @@ public class CarroInteragir : MonoBehaviour
         playerMovementAtual = null;
         playerInteracaoAtual = null;
         cameraPlayerAtual = null;
+        audioListenerPlayerAtual = null;
+        collidersPlayerAtual = null;
+        collidersPlayerAtivosAntes = null;
 
 
         frameDeEntrada = -1;
@@ -467,6 +498,67 @@ public class CarroInteragir : MonoBehaviour
         {
             rend.enabled = visivel;
         }
+    }
+
+
+    Camera ObterCameraPlayer()
+    {
+        if (playerInteracaoAtual == null)
+            return null;
+
+        Transform cameraTransformPlayer = playerInteracaoAtual.cameraTransform;
+        if (cameraTransformPlayer != null)
+        {
+            Camera camera = cameraTransformPlayer.GetComponent<Camera>();
+            if (camera == null)
+                camera = cameraTransformPlayer.GetComponentInChildren<Camera>(true);
+
+            if (camera != null)
+                return camera;
+        }
+
+        return playerInteracaoAtual.GetComponentInChildren<Camera>(true);
+    }
+
+
+    void DesativarColisoresPlayer()
+    {
+        if (playerAtual == null)
+            return;
+
+        collidersPlayerAtual = playerAtual.GetComponentsInChildren<Collider>(true);
+        collidersPlayerAtivosAntes = new bool[collidersPlayerAtual.Length];
+
+        for (int i = 0; i < collidersPlayerAtual.Length; i++)
+        {
+            Collider colisor = collidersPlayerAtual[i];
+            if (colisor == null)
+                continue;
+
+            collidersPlayerAtivosAntes[i] = colisor.enabled;
+            colisor.enabled = false;
+        }
+    }
+
+
+    void RestaurarColisoresPlayer()
+    {
+        if (collidersPlayerAtual == null || collidersPlayerAtivosAntes == null)
+            return;
+
+        int quantidade = Mathf.Min(
+            collidersPlayerAtual.Length,
+            collidersPlayerAtivosAntes.Length
+        );
+
+        for (int i = 0; i < quantidade; i++)
+        {
+            if (collidersPlayerAtual[i] != null)
+                collidersPlayerAtual[i].enabled = collidersPlayerAtivosAntes[i];
+        }
+
+        collidersPlayerAtual = null;
+        collidersPlayerAtivosAntes = null;
     }
 
 

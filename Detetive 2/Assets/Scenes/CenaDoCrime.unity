@@ -5527,7 +5527,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1819018685}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
@@ -22018,7 +22018,7 @@ PrefabInstance:
       addedObject: {fileID: 131512808}
     - targetCorrespondingSourceObject: {fileID: 8806120938790657108, guid: a49144b2f371e7e4bb8a4f356ce2ab8b, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 702387043}
+      addedObject: {fileID: 702387047}
     - targetCorrespondingSourceObject: {fileID: 4321196005736468324, guid: a49144b2f371e7e4bb8a4f356ce2ab8b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 106549615}
@@ -33505,8 +33505,8 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8806120938790657108, guid: a49144b2f371e7e4bb8a4f356ce2ab8b, type: 3}
   m_PrefabInstance: {fileID: 415130586}
   m_PrefabAsset: {fileID: 0}
---- !u!64 &702387043
-MeshCollider:
+--- !u!65 &702387047
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -33523,10 +33523,9 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: dd3c656fc0e01f746b07825c92b09beb, type: 3}
+  serializedVersion: 3
+  m_Size: {x: 20, y: 0.20000087, z: 20}
+  m_Center: {x: 0, y: 0.10000024, z: 0}
 --- !u!1001 &702768451
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -95629,7 +95628,7 @@ GameObject:
   - component: {fileID: 1043370837384252707}
   - component: {fileID: 1043370837384252708}
   m_Layer: 8
-  m_Name: 'carro '
+  m_Name: CarroPlayer
   m_TagString: Interagivel
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95873,7 +95872,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 374111662706923425}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 91a06f92c8e9bf249a66f21a92661f95, type: 3}
   m_Name: 
@@ -96030,7 +96029,7 @@ MonoBehaviour:
   pitchMinimo: 0.7
   pitchMaximo: 1.8
   volumeMotor: 1
-  frenteNoEixoX: 1
+  frenteNoEixoX: 0
 --- !u!114 &1043370837384252708
 MonoBehaviour:
   m_ObjectHideFlags: 0
